@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BiofuelCircle — P1 web UI · deal states</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#4A9A54; --green-sect:#3F8A49; --green-deep:#2F7239; --green-on:#5BAE66;
+  --gtext:#2E7D32; --gline:#4A9A54; --blue:#1A73E8;
+  --red:#D93025; --red-b:#E8A5A0;
+  --ink:#1F1F1F; --ink2:#5F6368; --ink3:#8B8E93; --ink4:#AFB2B6;
+  --line:#E3E3E3; --line2:#CDCFD2; --field:#F5F5F5;
+  --st-act-bg:#D9EDD9; --st-act-tx:#2E7D32;
+  --st-cls-bg:#FBD9D9; --st-cls-tx:#C0392B;
+  --st-drf-bg:#ECECEC; --st-drf-tx:#5F6368;
+  --st-sgn-bg:#FDF0D3; --st-sgn-tx:#8A5A0B;
+  --new:#0F62FE; --newbg:#EDF3FF;
+  --warn:#B26A00; --warnbg:#FDF3E2;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#E9E9E9;color:var(--ink);font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.page{max-width:1460px;margin:0 auto;padding:28px 20px 70px}
+h1{font-size:25px;font-weight:600;margin:0 0 4px}
+.dek{color:var(--ink2);font-size:13.5px;margin:0 0 20px;max-width:900px}
+.key{display:flex;gap:26px;align-items:center;background:#fff;border:1px solid var(--line);padding:12px 18px;font-size:13px;color:var(--ink2);margin-bottom:26px;flex-wrap:wrap}
+.kd{display:inline-block;width:12px;height:12px;border:1px dashed var(--new);background:var(--newbg);vertical-align:-2px;margin-right:6px}
+.isnew{outline:1px dashed var(--new);outline-offset:3px}
+.cap{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--ink2);margin:0 0 4px}
+.capn{font-size:13px;color:var(--ink2);margin:0 0 10px;max-width:980px}
+.blk{margin-bottom:40px}
+
+.app{background:#fff;border:1px solid var(--line2);display:flex;min-height:520px;overflow:hidden}
+.side{width:232px;flex:0 0 232px;background:var(--green);color:#fff;font-size:14px;padding-bottom:14px}
+.side .bar{display:flex;align-items:center;gap:13px;padding:15px 17px;font-size:16px;font-weight:600}
+.side .nav{padding:9px 17px;display:flex;align-items:center;gap:12px}
+.side .sect{background:var(--green-sect);padding:12px 17px;display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.side .sub{padding:9px 17px 7px 23px;font-size:10px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,.75);background:var(--green-sect);display:flex;justify-content:space-between}
+.side .it{padding:9px 17px 9px 31px;display:flex;align-items:center;gap:12px;background:var(--green-sect);font-size:13.5px}
+.side .it.on{background:var(--green-on);font-weight:600}
+.side .row{padding:12px 17px;display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;background:var(--green-deep)}
+.ic{width:17px;display:inline-block;text-align:center;font-size:14px;opacity:.95}
+.chev{font-size:10px;opacity:.85}
+.mainc{flex:1;min-width:0;display:flex;flex-direction:column;background:#fff}
+.topbar{background:var(--green);color:#fff;display:flex;align-items:center;padding:12px 20px}
+.topbar .loc{display:flex;align-items:center;gap:8px;margin:0 auto;font-weight:500;font-size:15px}
+.topbar .rt{display:flex;align-items:center;gap:16px}
+.av{width:28px;height:28px;border-radius:50%;background:#D9C7B0;border:2px solid #fff;font-size:11px;color:#6b5842;display:flex;align-items:center;justify-content:center;font-weight:600}
+.content{padding:22px 26px;flex:1}
+
+.ph{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px}
+.ph h2{font-size:26px;font-weight:400;margin:0}
+.btnp{background:var(--green);color:#fff;border:0;border-radius:22px;padding:12px 22px;font-size:14px;font-weight:500;font-family:inherit}
+.chips{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.chip{background:#EFEFEF;padding:8px 17px;font-size:14px;border-radius:19px;color:var(--ink2)}
+.chip.sel{background:#E0E0E0;color:var(--ink);font-weight:500}
+.chip.nw{background:var(--newbg);color:var(--new);font-weight:500;border:1px solid #C3D8FF}
+.toolrow{display:flex;gap:14px;align-items:center;margin-bottom:16px}
+.srch{flex:0 1 380px;display:flex;gap:11px;align-items:center;border:1px solid var(--line2);border-radius:24px;padding:10px 17px;font-size:14px;color:var(--ink4)}
+.fbtn{display:inline-flex;gap:9px;align-items:center;border:1px solid var(--gline);border-radius:24px;padding:10px 19px;font-size:14px;color:var(--gtext);font-weight:500}
+.total{margin-left:auto;font-size:14px;color:var(--ink2)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+thead th{text-align:left;font-weight:500;color:var(--ink);background:var(--field);padding:15px 12px;border-bottom:1px solid var(--line);line-height:1.3}
+tbody td{padding:17px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.pname{color:var(--gtext);font-weight:500}
+.ph2,.sub2{color:var(--ink2);font-size:13.5px}
+.acts{color:var(--ink2);font-size:13.5px;line-height:1.8}
+.acts span{white-space:nowrap;margin-right:14px}
+.na{color:var(--ink4)}
+.pill{display:inline-block;padding:4px 13px;border-radius:14px;font-size:12px;font-weight:600;letter-spacing:.04em}
+.p-a{background:var(--st-act-bg);color:var(--st-act-tx)}
+.p-c{background:var(--st-cls-bg);color:var(--st-cls-tx)}
+.p-d{background:var(--st-drf-bg);color:var(--st-drf-tx)}
+.p-s{background:var(--st-sgn-bg);color:var(--st-sgn-tx)}
+
+.dhead{display:flex;justify-content:space-between;align-items:center;background:var(--field);border-bottom:1px solid var(--line);padding:15px 24px}
+.dhead .id{font-size:16px;font-weight:600;display:flex;gap:13px;align-items:center}
+.btno{background:#fff;border:1px solid var(--red-b);border-radius:22px;padding:9px 19px;font-size:14px;color:var(--red);font-family:inherit}
+.btng{background:#fff;border:1px solid var(--gline);border-radius:22px;padding:9px 21px;font-size:14px;color:var(--gtext);font-weight:500;font-family:inherit;display:inline-flex;gap:8px;align-items:center}
+.kebab{width:34px;height:34px;border-radius:50%;background:#E8E8E8;display:inline-flex;align-items:center;justify-content:center;color:var(--ink2);font-size:16px}
+.parties{display:flex;padding:22px 24px 14px}
+.parties>div{padding-right:56px}
+.parties>div+div{border-left:1px solid var(--line);padding-left:56px}
+.parties .lb{font-size:13.5px;color:var(--ink2);margin-bottom:1px}
+.parties .nm{font-size:26px;font-weight:400;line-height:1.2;margin-bottom:8px}
+.parties .mt{font-size:14px;color:var(--ink2);display:flex;gap:8px;margin-bottom:3px}
+.tabs{display:flex;gap:38px;padding:0 24px;border-bottom:1px solid var(--line)}
+.tabs div{padding:13px 0;font-size:15px;color:var(--ink2);display:flex;gap:9px;align-items:center}
+.tabs .on{color:var(--gtext);font-weight:500;box-shadow:inset 0 -3px 0 var(--gtext)}
+.sect{padding:20px 24px;border-bottom:1px solid var(--line)}
+.sh{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:11px}
+.sh h3{font-size:21px;font-weight:400;margin:0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:6px 40px;font-size:15px;color:var(--ink2)}
+.g2 b{font-weight:400;color:var(--ink)}
+.vch{display:flex;gap:10px;flex-wrap:wrap}
+.vch span{background:#EFEFEF;border-radius:19px;padding:8px 18px;font-size:14px;color:var(--ink)}
+.lnk{color:var(--blue);text-decoration:underline;font-size:15px}
+.lnkg{color:var(--blue);text-decoration:underline;font-size:15px;display:inline-flex;gap:6px;align-items:center}
+.cst{font-size:15px;color:var(--ink);margin-bottom:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cst:last-child{margin-bottom:0}
+.note{background:var(--newbg);border-left:3px solid var(--new);padding:13px 16px;font-size:14px;color:var(--ink2)}
+.notew{background:var(--warnbg);border-left:3px solid var(--warn);padding:13px 16px;font-size:14px;color:#6B4300}
+.lockrow{font-size:13.5px;color:var(--ink4);display:flex;gap:11px;align-items:center}
+
+.dw{position:relative;overflow:hidden}
+.scrim{position:absolute;inset:0;background:rgba(31,31,31,.42);z-index:1}
+.drawer{position:absolute;top:0;right:0;bottom:0;width:440px;background:#fff;z-index:2;display:flex;flex-direction:column}
+.dwh{display:flex;justify-content:space-between;align-items:center;padding:19px 23px;border-bottom:1px solid var(--line)}
+.dwh b{font-size:21px;font-weight:400}
+.dwb{padding:19px 23px;overflow:auto;flex:1}
+.dwf{padding:15px 23px;border-top:1px solid var(--line)}
+.grp{font-size:16px;font-weight:500;margin:0 0 11px}
+.ro{background:var(--field);padding:12px 14px;font-size:14px;margin-bottom:10px}
+.ro .k{font-size:12px;color:var(--ink3)}
+.fld{margin-bottom:12px}
+.fld .lb{font-size:12px;color:var(--ink2);margin-bottom:5px}
+.rq{color:var(--red);font-weight:600}
+.inp{border:1px solid var(--line2);border-radius:6px;padding:12px 14px;font-size:14px;color:var(--ink);display:flex;justify-content:space-between;align-items:center}
+.inp.ph{color:var(--ink4)}
+.inp.err{border:1.5px solid var(--red)}
+.errt{font-size:11.5px;color:var(--red);margin-top:4px}
+.btnp:disabled{background:#C8CDC9;cursor:not-allowed}
+.oknote{background:#EEF6EF;border-left:3px solid var(--gline);padding:12px 14px;font-size:13.5px;color:var(--gtext)}
+.noteerr{background:#FDECEA;border:1px solid #F3C2BD;border-left:3px solid var(--red);padding:14px 16px;font-size:14px;color:#7A1D16;margin-bottom:20px}
+.noteerr b{color:#7A1D16;font-weight:600}
+.noteerr p{margin:0;font-size:13.5px;line-height:1.55}
+.conf{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:11px;background:#fff}
+.conf th{background:#FAE4E1;text-align:left;font-weight:600;padding:7px 9px;border:1px solid #F3C2BD;font-size:11.5px;color:#7A1D16}
+.conf td{padding:7px 9px;border:1px solid #F3C2BD;color:var(--ink2)}
+.conf td:first-child{color:#7A1D16;font-weight:500;width:29%}
+.g2f{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.wfull{width:100%;padding:14px}
+.modal{position:absolute;inset:0;background:rgba(31,31,31,.45);z-index:3;display:flex;align-items:center;justify-content:center}
+.mbox{background:#fff;border-radius:8px;width:430px;padding:22px 24px}
+.mbox h4{font-size:19px;font-weight:400;margin:0 0 10px}
+.mbox p{font-size:14px;color:var(--ink2);margin:0 0 14px}
+.summ{background:#fff;border:1px solid var(--line2);padding:24px 28px}
+.summ h3{font-size:16px;font-weight:600;margin:0 0 10px}
+.summ h3:not(:first-child){margin-top:24px}
+.summ ul{margin:0;padding-left:20px;color:var(--ink2);font-size:14px}
+.summ li{margin-bottom:7px}
+.summ b{color:var(--ink);font-weight:500}
+</style>
+</head>
+<body>
+<div class="page">
+
+<h1>P1 · Aggregation and service deal states — web UI</h1>
+<p class="dek">Rural ops only. Draft → Signed → Active → Closed, with Cancelled available before close. Reflects the 28 July call: every field stays mandatory as today, the only change at creation is that the button says “Save as draft”, and Contract Details is always visible on a draft.</p>
+
+<div class="key">
+  <span><span class="kd"></span>Dashed blue outline marks what is new or changed</span>
+  <span style="margin-left:auto;color:var(--ink3)">Signing in P1 is download → print → sign → upload</span>
+</div>
+
+<!-- 01 -->
+<div class="blk">
+  <p class="cap">01 · Aggregation deals list</p>
+  <p class="capn">The “All (Status)” dropdown becomes counted chips. Draft and Signed are the two new buckets that feed readiness reporting.</p>
+  <div class="app">
+    <div class="side sideslot"></div>
+    <div class="mainc">
+      <div class="topbar"><span style="width:120px"></span><span class="loc">📍 Burunjwadi <span class="chev">▾</span></span><span class="rt">🔔<span class="av">GY</span></span></div>
+      <div class="content">
+        <div class="ph"><h2>Aggregation Deals</h2><button class="btnp">Create Aggregation Deal</button></div>
+        <div class="chips isnew" style="margin-bottom:5px">
+          <span class="chip nw">Draft 14</span><span class="chip nw">Signed 6</span>
+          <span class="chip sel">Active 22</span><span class="chip">Closed 31</span><span class="chip">Cancelled 4</span>
+        </div>
+        <p style="font-size:12px;color:var(--new);margin:0 0 15px">Replaces the “All (Status) ▾” dropdown</p>
+        <div class="chips"><span class="chip">Raking (56)</span><span class="chip">Slashing (67)</span><span class="chip">Bailing (34)</span><span class="chip">Harvester (34)</span></div>
+        <div class="toolrow"><span class="srch">🔍 Search by agri-partner</span><span class="fbtn">☰ Filters</span><span class="total">Total Deals: 105</span></div>
+        <table>
+          <thead><tr>
+            <th style="width:11%">Deal ID</th><th style="width:20%">Agri-Partner<br>/Contact</th>
+            <th style="width:19%">Pricing<br>/Payment Terms</th><th style="width:26%">Activities</th><th style="width:24%">Status<br>/Start date</th>
+          </tr></thead>
+          <tbody>
+            <tr><td>1215560</td><td><div class="pname">Kishor Patil</div><div class="ph2">98220 14455</div></td>
+              <td>₹ 1,200 Per MT<div class="sub2">Weekly</div></td>
+              <td class="acts"><span>🏷 Raking</span><span>🏷 Slashing</span></td>
+              <td><span class="pill p-d">DRAFT</span><div class="sub2" style="margin-top:6px">created 26 Jul 2026</div></td></tr>
+            <tr><td>1215541</td><td><div class="pname">Kondiba Ganpule</div><div class="ph2">98121 123123</div></td>
+              <td>₹ 1,500 Per MT<div class="sub2">Weekly</div></td>
+              <td class="acts"><span>🏷 Raking</span><span>🏷 Bailing</span></td>
+              <td><span class="pill p-d">DRAFT</span><div class="sub2" style="margin-top:6px">created 24 Jul 2026</div></td></tr>
+            <tr><td>1215498</td><td><div class="pname">Narrotam Fulbhate</div><div class="ph2">98121 123123</div></td>
+              <td>₹ 1,500 Per MT<div class="sub2">Monthly</div></td>
+              <td class="acts"><span>🏷 Raking</span><span>🏷 Bailing</span><br><span>🏷 Slashing</span></td>
+              <td><span class="pill p-s">SIGNED</span><div class="sub2" style="margin-top:6px">activates 01 Aug 2026</div></td></tr>
+            <tr><td>1212412</td><td><div class="pname">Kondiba Ganpule</div><div class="ph2">98121 123123</div></td>
+              <td>₹ 1,500 Per MT<div class="sub2">Monthly</div></td>
+              <td class="acts"><span>🏷 Raking</span><span>🏷 Bailing</span><br><span>🏷 Slashing</span></td>
+              <td><span class="pill p-a">ACTIVE</span><div class="sub2" style="margin-top:6px">12 July 2024</div></td></tr>
+            <tr><td>121413</td><td><div class="pname">Narsoji Mhalunge</div><div class="ph2">98121 123123</div></td>
+              <td>₹ 1,800 Per Day<div class="sub2">Monthly</div></td>
+              <td class="acts"><span>🏷 Raking</span><span>🏷 Bailing</span></td>
+              <td><span class="pill p-a">ACTIVE</span><div class="sub2" style="margin-top:6px">12 July 2024</div></td></tr>
+            <tr><td>656252</td><td><div class="pname">Narrotam Fulbhate</div><div class="ph2">98121 123123</div></td>
+              <td>₹1500 Per MT<div class="sub2">Monthly</div></td>
+              <td class="acts"><span>🏷 Raking</span><span>🏷 Bailing</span></td>
+              <td><span class="pill p-c">CLOSED</span><div class="sub2" style="margin-top:6px">12 July 2024</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 02a -->
+<div class="blk">
+  <p class="cap">02a · Create drawer — valid, ready to save</p>
+  <p class="capn">Nothing changes about the form. Every field stays required, so no zero-value deals can be parked. The only change is the button: “Create Deal” becomes “Save as draft”.</p>
+  <div class="app dw" style="min-height:900px">
+    <div class="side sideslot"></div>
+    <div class="mainc">
+      <div class="topbar"><span style="width:120px"></span><span class="loc">📍 Burunjwadi <span class="chev">▾</span></span><span class="rt">🔔<span class="av">GY</span></span></div>
+      <div class="content">
+        <div class="ph"><h2>Aggregation Deals</h2><button class="btnp">Create Aggregation Deal</button></div>
+        <table><thead><tr><th>Deal ID</th><th>Agri-Partner</th><th>Pricing</th><th>Status</th></tr></thead>
+        <tbody><tr><td>1212412</td><td class="pname">Kondiba Ganpule</td><td>₹ 1,500 Per MT</td><td><span class="pill p-a">ACTIVE</span></td></tr></tbody></table>
+      </div>
+    </div>
+    <div class="scrim"></div>
+    <div class="drawer">
+      <div class="dwh"><b>Create Aggregation Deal</b><span style="color:var(--ink3)">✕</span></div>
+      <div class="dwb">
+        <p class="grp">Deal Details</p>
+        <div class="ro"><div class="k">Buyer</div>BFC Supplier</div>
+        <div class="ro"><div class="k">📍 Location</div>Burunjwadi</div>
+        <p class="grp" style="margin-top:19px">Agri-Partner</p>
+        <div class="fld"><div class="lb">Agri Partner <span class="rq">*</span></div><div class="inp">Kondiba Ganpule (98121123123) <span>▾</span></div></div>
+        <p class="grp">Payment Terms</p>
+        <div class="g2f">
+          <div class="fld"><div class="lb">Unit of Measure <span class="rq">*</span></div><div class="inp">MT <span>▾</span></div></div>
+          <div class="fld"><div class="lb">Pricing <span class="rq">*</span></div><div class="inp">₹ 1,500</div></div>
+          <div class="fld"><div class="lb">Payment Terms <span class="rq">*</span></div><div class="inp">Weekly <span>▾</span></div></div>
+          <div class="fld"><div class="lb">Product Tax <span class="rq">*</span></div><div class="inp">service — 0% GST <span>▾</span></div></div>
+        </div>
+        <p class="grp" style="margin-top:9px">Other Details</p>
+        <div class="fld"><div class="lb">Activities <span class="rq">*</span></div><div class="inp">🏷 Slashing &nbsp; 🏷 Harvester <span>▾</span></div></div>
+        <div class="g2f">
+          <div class="fld"><div class="lb">Valid From <span class="rq">*</span></div><div class="inp">01/10/2026 <span>🗓</span></div></div>
+          <div class="fld"><div class="lb">End date <span class="rq">*</span></div><div class="inp">30/11/2026 <span>🗓</span></div></div>
+        </div>
+        <p class="grp" style="margin-top:9px">Preferred Villages</p>
+        <div class="fld"><div class="inp">Aganpur, Sovanpur, Chilkla <span>▾</span></div></div>
+        <p class="grp" style="margin-top:9px">Quality Specifications</p>
+        <div class="fld"><div class="lb">Quality Specification Group <span class="rq">*</span></div><div class="inp">Standard (Rice Stalk - Moisture 15%) <span>▾</span></div></div>
+        <div class="oknote" style="margin-top:16px">✓ No conflict. Kondiba Ganpule has no other deal covering Slashing or Harvester between 01 Oct and 30 Nov 2026.</div>
+      </div>
+      <div class="dwf isnew"><button class="btnp wfull">Save as draft</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- 02b -->
+<div class="blk">
+  <p class="cap">02b · Create drawer — possible duplicate, soft warning</p>
+  <p class="capn">Same partner, same crop, overlapping dates and activities already covered elsewhere. Flagged but not blocked — multiple drafts against one partner are legitimate while terms are still being negotiated, so the decision stays with rural ops.</p>
+  <div class="app dw" style="min-height:900px">
+    <div class="side sideslot"></div>
+    <div class="mainc">
+      <div class="topbar"><span style="width:120px"></span><span class="loc">📍 Burunjwadi <span class="chev">▾</span></span><span class="rt">🔔<span class="av">GY</span></span></div>
+      <div class="content">
+        <div class="ph"><h2>Aggregation Deals</h2><button class="btnp">Create Aggregation Deal</button></div>
+        <table><thead><tr><th>Deal ID</th><th>Agri-Partner</th><th>Pricing</th><th>Status</th></tr></thead>
+        <tbody><tr><td>1212412</td><td class="pname">Kondiba Ganpule</td><td>₹ 1,500 Per MT</td><td><span class="pill p-a">ACTIVE</span></td></tr></tbody></table>
+      </div>
+    </div>
+    <div class="scrim"></div>
+    <div class="drawer">
+      <div class="dwh"><b>Create Aggregation Deal</b><span style="color:var(--ink3)">✕</span></div>
+      <div class="dwb">
+        <p class="grp">Deal Details</p>
+        <div class="ro"><div class="k">Buyer</div>BFC Supplier</div>
+        <div class="ro"><div class="k">📍 Location</div>Burunjwadi</div>
+        <p class="grp" style="margin-top:19px">Agri-Partner</p>
+        <div class="fld"><div class="lb">Agri Partner <span class="rq">*</span></div><div class="inp">Kondiba Ganpule (98121123123) <span>▾</span></div></div>
+        <p class="grp">Payment Terms</p>
+        <div class="g2f">
+          <div class="fld"><div class="lb">Unit of Measure <span class="rq">*</span></div><div class="inp">MT <span>▾</span></div></div>
+          <div class="fld"><div class="lb">Pricing <span class="rq">*</span></div><div class="inp">₹ 1,500</div></div>
+          <div class="fld"><div class="lb">Payment Terms <span class="rq">*</span></div><div class="inp">Weekly <span>▾</span></div></div>
+          <div class="fld"><div class="lb">Product Tax <span class="rq">*</span></div><div class="inp">service — 0% GST <span>▾</span></div></div>
+        </div>
+        <p class="grp" style="margin-top:9px">Other Details</p>
+        <div class="fld"><div class="lb">Activities <span class="rq">*</span></div><div class="inp">🏷 Raking &nbsp; 🏷 Bailing <span>▾</span></div></div>
+        <div class="g2f">
+          <div class="fld"><div class="lb">Valid From <span class="rq">*</span></div><div class="inp">01/08/2026 <span>🗓</span></div></div>
+          <div class="fld"><div class="lb">End date <span class="rq">*</span></div><div class="inp">30/09/2026 <span>🗓</span></div></div>
+        </div>
+        <p class="grp" style="margin-top:9px">Preferred Villages</p>
+        <div class="fld"><div class="inp">Aganpur, Sovanpur, Chilkla <span>▾</span></div></div>
+        <p class="grp" style="margin-top:9px">Quality Specifications</p>
+        <div class="fld"><div class="lb">Quality Specification Group <span class="rq">*</span></div><div class="inp">Standard (Rice Stalk - Moisture 15%) <span>▾</span></div></div>
+      </div>
+      <div class="dwf isnew">
+        <div class="notew" style="margin-bottom:13px">⚠ Kondiba Ganpule already has an <b>ACTIVE</b> deal for Rice Stalk covering <b>Raking</b> and <b>Bailing</b> between 12 Aug 2025 and 30 Sept 2026 at ₹1,500 Per MT — <a class="lnk" style="font-size:13.5px" href="#">deal 1212412</a>. Overlapping activities on the same dates will make settlement ambiguous once both are active.</div>
+        <button class="btnp wfull">Save as draft</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 03 -->
+<div class="blk">
+  <p class="cap">03 · Deal detail — draft</p>
+  <p class="capn">A draft is a complete deal record that has not been signed yet. Fully editable, Contract Details available immediately, so the contract can be revised and re-issued as many times as negotiation needs.</p>
+  <div class="app">
+    <div class="side sideslot"></div>
+    <div class="mainc">
+      <div class="topbar"><span style="width:120px"></span><span class="loc">📍 Burunjwadi <span class="chev">▾</span></span><span class="rt">🔔<span class="av">GY</span></span></div>
+      <div class="dhead">
+        <span class="id"><span style="font-size:19px">←</span> Deal ID: 1215541 <span class="pill p-d">DRAFT</span></span>
+        <span style="display:flex;gap:12px;align-items:center" class="isnew"><button class="btng">✎ Edit</button><button class="btno">Mark as cancelled</button><span class="kebab">⋮</span></span>
+      </div>
+      <div class="parties">
+        <div><div class="lb">Agri-Partner</div><div class="nm">Kondiba Ganpule</div><div class="mt">📍 Shirur, Pune MH</div><div class="mt">📞 +91-9876543210</div></div>
+        <div><div class="lb">Buyer</div><div class="nm">BFC Supplier</div><div class="mt">📍 Burunjwadi</div></div>
+      </div>
+      <div class="tabs"><div class="on">◉ Deal Details</div><div>▤ History</div></div>
+      <div class="sect">
+        <div class="sh"><h3>Payment Terms</h3><span class="kebab">⋮</span></div>
+        <div class="g2"><span>Unit of Measure: <b>MT</b></span><span>Pricing: <b>₹ 1,500 Per MT</b></span><span>Payment Terms: <b>Weekly</b></span><span>Product Tax: <b>service — 0% GST</b></span></div>
+      </div>
+      <div class="sect">
+        <div class="sh"><h3>Other Details</h3><span class="kebab">⋮</span></div>
+        <div class="g2"><span>Valid from: <b>01 Aug 2026</b></span><span>End date: <b>30 Sept 2026</b></span></div>
+        <div style="margin-top:7px;font-size:15px;color:var(--ink2)">Activities : &nbsp;🏷 Raking &nbsp; 🏷 Bailing</div>
+      </div>
+      <div class="sect">
+        <div class="sh"><h3>Preferred Villages</h3><span class="kebab">⋮</span></div>
+        <div class="vch"><span>Aganpur</span><span>Sovanpur</span><span>Chilkla</span></div>
+      </div>
+      <div class="sect">
+        <div class="sh"><h3>Quality Specifications</h3><span class="kebab">⋮</span></div>
+        <div style="font-size:15px;color:var(--ink2);margin-bottom:7px">Quality Specification Group : &nbsp;<b style="font-weight:400;color:var(--ink)">Standard (Rice Stalk - Moisture 15%)</b></div>
+        <a class="lnk" href="#">View Details- Standard (Rice Stalk - Moisture 15%)</a>
+      </div>
+      <div class="sect" style="border-bottom:0">
+        <div class="sh"><h3>Contract Details</h3></div>
+        <div class="cst"><span>1.</span> Share the contract with Kondiba Ganpule : <a class="lnkg" href="#">⤓ Download</a></div>
+        <div class="cst"><span>2.</span> Get it reviewed and signed by Kondiba Ganpule.</div>
+        <div class="cst"><span>3.</span> Upload the signed copy: <a class="lnk" href="#">Upload</a></div>
+        <div class="note isnew" style="margin-top:16px">The deal stays editable while it is in draft — revise the terms and download again as often as needed, the contract always reflects current terms. Uploading the signed copy locks the terms and moves the deal to <b>SIGNED</b>.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 04 -->
+<div class="blk">
+  <p class="cap">04 · Deal detail — signed, waiting for its start date</p>
+  <p class="capn">Terms lock on upload. Edit disappears, section kebabs go read-only, and the deal turns active on its own at 00:00 on the valid-from date.</p>
+  <div class="app">
+    <div class="side sideslot"></div>
+    <div class="mainc">
+      <div class="topbar"><span style="width:120px"></span><span class="loc">📍 Burunjwadi <span class="chev">▾</span></span><span class="rt">🔔<span class="av">GY</span></span></div>
+      <div class="dhead">
+        <span class="id"><span style="font-size:19px">←</span> Deal ID: 1215498 <span class="pill p-s">SIGNED</span></span>
+        <span style="display:flex;gap:12px;align-items:center"><span class="lockrow isnew">🔒 Terms locked after signing</span><button class="btno">Mark as cancelled</button><span class="kebab">⋮</span></span>
+      </div>
+      <div class="tabs" style="margin-top:0"><div class="on">◉ Deal Details</div><div>▤ History</div></div>
+      <div class="sect">
+        <div class="note isnew" style="margin:0">This deal becomes <b>ACTIVE</b> automatically at 00:00 on <b>01 Aug 2026</b>. Check-out, attendance and task allocation are permitted only on dates between 01 Aug and 30 Sept 2026.</div>
+      </div>
+      <div class="sect">
+        <div class="sh"><h3>Payment Terms</h3><span class="kebab">⋮</span></div>
+        <div class="g2"><span>Unit of Measure: <b>MT</b></span><span>Pricing: <b>₹ 1,500 Per MT</b></span><span>Payment Terms: <b>Monthly</b></span><span>Product Tax: <b>service — 0% GST</b></span></div>
+      </div>
+      <div class="sect">
+        <div class="sh"><h3>Other Details</h3><span class="kebab">⋮</span></div>
+        <div class="g2"><span>Valid from: <b>01 Aug 2026</b></span><span>End date: <b>30 Sept 2026</b></span></div>
+        <div style="margin-top:7px;font-size:15px;color:var(--ink2)">Activities : &nbsp;🏷 Raking &nbsp; 🏷 Bailing &nbsp; 🏷 Slashing</div>
+      </div>
+      <div class="sect" style="border-bottom:0">
+        <div class="sh"><h3>Contract Details</h3></div>
+        <div class="cst">✓ &nbsp;Contract issued 27 Jul 2026 &nbsp;·&nbsp; <a class="lnk" href="#">contract-1215498.pdf</a></div>
+        <div class="cst isnew">✓ &nbsp;Signed copy uploaded 28 Jul 2026 by Rural Ops (S. Mishra) &nbsp;·&nbsp; <a class="lnk" href="#">signed-1215498.pdf</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 05 -->
+<div class="blk">
+  <p class="cap">05 · Deal detail — active</p>
+  <p class="capn">Matches today’s active screen. Destructive action reverts to “Mark as closed”. Check-out remains limited to dates inside the validity window.</p>
+  <div class="app">
+    <div class="side sideslot"></div>
+    <div class="mainc">
+      <div class="topbar"><span style="width:120px"></span><span class="loc">📍 Burunjwadi <span class="chev">▾</span></span><span class="rt">🔔<span class="av">GY</span></span></div>
+      <div class="dhead">
+        <span class="id"><span style="font-size:19px">←</span> Deal ID: 1212412 <span class="pill p-a">ACTIVE</span></span>
+        <span style="display:flex;gap:12px;align-items:center"><button class="btng">✎ Edit</button><button class="btno">Mark as closed</button><span class="kebab">⋮</span></span>
+      </div>
+      <div class="parties">
+        <div><div class="lb">Agri-Partner</div><div class="nm">Kondiba Ganpule</div><div class="mt">📍 Shirur, Pune MH</div><div class="mt">📞 +91-9876543210</div></div>
+        <div><div class="lb">Buyer</div><div class="nm">BFC Supplier</div><div class="mt">📍 Burunjwadi</div></div>
+      </div>
+      <div class="tabs"><div class="on">◉ Deal Details</div><div>▤ History</div></div>
+      <div class="sect">
+        <div class="sh"><h3>Payment Terms</h3><span class="kebab">⋮</span></div>
+        <div class="g2"><span>Unit of Measure: <b>MT</b></span><span>Pricing: <b>₹ 1,500 Per MT</b></span><span>Payment Terms: <b>Weekly</b></span></div>
+      </div>
+      <div class="sect">
+        <div class="sh"><h3>Other Details</h3><span class="kebab">⋮</span></div>
+        <div class="g2"><span>Valid from : <b>12 Aug 2025</b></span><span>End date: <b>30 Sept 2026</b></span></div>
+        <div style="margin-top:7px;font-size:15px;color:var(--ink2)">Activities : &nbsp;🏷 Raking &nbsp; 🏷 Bailing &nbsp; 🏷 Slashing</div>
+      </div>
+      <div class="sect" style="border-bottom:0">
+        <div class="sh"><h3>Contract Details</h3></div>
+        <div class="cst">✓ &nbsp;Signed contract on file &nbsp;·&nbsp; <a class="lnk" href="#">signed-1212412.pdf</a></div>
+        <div class="note isnew" style="margin-top:14px">Check-out window: <b>12 Aug 2025 – 30 Sept 2026</b>. Outside these dates the deal is visible but no check-out, attendance or allocation can be recorded. Closes automatically on the end date.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 06 -->
+<div class="blk">
+  <p class="cap">06 · Cancelling before close</p>
+  <p class="capn">Clause 10(b) of the general terms requires thirty days’ written notice to terminate without cause, so cancellation captures a reason and computes an effective date rather than ending the deal instantly.</p>
+  <div class="app dw" style="min-height:420px">
+    <div class="side sideslot"></div>
+    <div class="mainc">
+      <div class="topbar"><span style="width:120px"></span><span class="loc">📍 Burunjwadi <span class="chev">▾</span></span><span class="rt">🔔<span class="av">GY</span></span></div>
+      <div class="dhead">
+        <span class="id"><span style="font-size:19px">←</span> Deal ID: 1212412 <span class="pill p-a">ACTIVE</span></span>
+        <span style="display:flex;gap:12px;align-items:center"><button class="btng">✎ Edit</button><button class="btno">Mark as closed</button><span class="kebab">⋮</span></span>
+      </div>
+      <div class="sect"><div class="g2"><span>Pricing: <b>₹ 1,500 Per MT</b></span><span>Valid from : <b>12 Aug 2025</b></span></div></div>
+      <div class="modal">
+        <div class="mbox isnew">
+          <h4>Mark deal 1212412 as cancelled</h4>
+          <p>Select a reason. Termination without cause requires thirty days’ notice under clause 10(b).</p>
+          <div class="fld"><div class="lb">Reason <span class="rq">*</span></div><div class="inp">Without cause — 30 days notice <span>▾</span></div></div>
+          <div class="g2f">
+            <div class="fld"><div class="lb">Notice served on <span class="rq">*</span></div><div class="inp">28/07/2026 <span>🗓</span></div></div>
+            <div class="fld"><div class="lb">Effective date</div><div class="inp ph">27/08/2026 · computed</div></div>
+          </div>
+          <div class="notew" style="margin:4px 0 16px">This deal has unsettled attendance for 3 days and 1 equipment item on hand. Both must be settled and returned before the effective date.</div>
+          <div style="display:flex;gap:11px"><button class="btng" style="flex:1;justify-content:center">Back</button><button class="btno" style="flex:1">Confirm cancellation</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="summ">
+  <h3>What is being built</h3>
+  <ul>
+    <li><b>One new control</b> — “Save as draft” replaces “Create Deal” in the create drawer. All fields stay mandatory, so no zero-value deals accumulate.</li>
+    <li><b>No sign button, no activate button</b> — uploading the signed copy produces SIGNED; 00:00 on the valid-from date produces ACTIVE; the end date produces CLOSED.</li>
+    <li><b>Contract Details is always visible on a draft</b>, because a draft is already a complete deal record. No completeness gating.</li>
+    <li><b>Deal stays editable through draft</b> and locks on signing — expressed by the Edit button disappearing at SIGNED.</li>
+    <li><b>Single green Edit in the header</b> next to the destructive action; no per-section edit buttons.</li>
+    <li><b>Check-out only on active days</b> — check-out, attendance and allocation restricted to dates inside valid-from to end date.</li>
+    <li><b>Status dropdown becomes counted chips</b>, defaulting to Active so nothing changes for existing users.</li>
+    <li><b>Overlap is a soft warning, not a block</b> — same partner, same crop, overlapping dates and an already-covered activity shows a warning above “Save as draft” but does not disable it. Multiple drafts against one partner are legitimate during negotiation. Worth revisiting whether the check should harden at the point of signing, where two active deals genuinely would make settlement ambiguous.</li>
+    <li><b>Cancellation captures a reason and effective date</b>, with a warning for unsettled attendance or equipment on hand.</li>
+  </ul>
+  <h3>Applies to</h3>
+  <ul>
+    <li>Aggregation today. Extend the same states to <b>Labour, Transport and Equipment Rental</b> — Ashwin specifically called out Equipment Rental, which has no contract template at all, so partners can claim they were never shown the terms.</li>
+    <li>Contracts for those types need Legal to draft appendices first — the general terms currently define Services as transport and aggregation only.</li>
+  </ul>
+  <h3>Open items</h3>
+  <ul>
+    <li><b>Backdated activation</b> — signed copy uploaded after the valid-from date has already passed.</li>
+    <li><b>Open-ended deals</b> — where end date is blank there is no upper bound on check-out; needs a manual close.</li>
+    <li><b>Auto-close for Transport</b> behaves differently and needs its own rule.</li>
+    <li><b>Work order template errata</b> — the deemed-acceptance clause still has an unfilled [•] days placeholder, Appendix B contradicts itself on equipment ownership, and TDS is hardcoded at 1% where FPOs and companies attract 2%.</li>
+  </ul>
+</div>
+
+</div>
+
+<template id="sidetpl">
+  <div class="bar">☰ BiofuelCircle</div>
+  <div class="nav"><span class="ic">⌂</span> Home</div>
+  <div class="sect">Master Data <span class="chev">▾</span></div>
+  <div class="sect">Biomass <span class="chev">▴</span></div>
+  <div class="sub"><span>Service Deals</span> <span class="chev">▴</span></div>
+  <div class="it on"><span class="ic">◈</span> Aggregation</div>
+  <div class="it"><span class="ic">👥</span> Labour</div>
+  <div class="it"><span class="ic">🚚</span> Transport</div>
+  <div class="it"><span class="ic">🛠</span> Equipment Rental</div>
+  <div class="sub"><span>Product Deals</span> <span class="chev">▾</span></div>
+  <div class="sub"><span>Operations</span> <span class="chev">▾</span></div>
+  <div class="sub"><span>Deliveries</span> <span class="chev">▾</span></div>
+  <div class="row">FOM <span class="chev">▾</span></div>
+  <div class="row">Settlement <span class="chev">▾</span></div>
+  <div class="row"><span><span class="ic">📦</span> Inventory</span></div>
+</template>
+<script>
+var t=document.getElementById('sidetpl');
+document.querySelectorAll('.sideslot').forEach(function(s){s.appendChild(t.content.cloneNode(true));});
+</script>
+</body>
+</html>
